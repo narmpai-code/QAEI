@@ -273,6 +273,8 @@ def write_scenarios(out_dir, set1, sc):
 _COMPARISON_ROWS = [
     ("Fuel per flight [kg]", ("set1", "fuel_per_flight_kg"), ",.0f"),
     ("Cruise NOx EI [g/kg]", ("set1", "ei_nox_g_kg"), ".3f"),
+    ("Cruise nvPM number EI [#/kg]", ("set1", "ei_nvpm_num_per_kg"), ".3e"),
+    ("Cruise nvPM mass EI [mg/kg]", ("set1", "ei_nvpm_mass_mg_kg"), ".3f"),
     ("Annual NOx [kg/yr]", ("set1", "annual_nox_kg"), ",.0f"),
     ("Annual CO2 [kg/yr]", ("set1", "annual_co2_kg"), ",.0f"),
     ("Mortalities [deaths/yr]", ("set4", "mortalities_total"), ".3f"),

@@ -30,7 +30,7 @@ with the basic methods and then with the advanced method:
 
 | Set | Basic method (`Results_Basic/`) | Advanced method (`Results_Advanced/`) |
 |---|---|---|
-| 1 Emissions | Great circle at FL350, Breguet fuel burn, BFFM2 NOx/nvPM | **Poll–Schumann performance model** (pycontrails, A321neo coefficients): step-climb cruise on RVSM flight levels, BFFM2 per segment, 2000-sample Monte-Carlo uncertainty |
+| 1 Emissions | Great circle at FL350, Breguet fuel burn, BFFM2 NOx/nvPM | **Poll–Schumann performance model** (pycontrails, A321neo coefficients): step-climb cruise on RVSM flight levels; per segment, BFFM2 NOx and **MEEM2 nvPM** (Ahrens et al. 2025, ICAO databank via pycontrails); 2000-sample Monte-Carlo uncertainty |
 | 2 Composition | Pre-computed GEOS-Chem response, scaled linearly by NOx / 28.1 Gg | same |
 | 3 Contrails | Pre-computed pyContrails energy forcing → CO2-eq (Teoh et al. 2020) | same |
 | 4 Impact | Log-linear mortality (30+ population), Lee et al. GWP100, SCC and VSL (USD2024) | same |
@@ -44,7 +44,7 @@ sources are described in the report.
 main.py              runs everything and writes the output files
 src/config.py        data cards, constants and assumptions
 src/emissions.py     Set 1 basic
-src/performance.py   Set 1 advanced (Poll-Schumann + Monte-Carlo)
+src/performance.py   Set 1 advanced (Poll-Schumann, MEEM2, Monte-Carlo)
 src/gridding.py      1 deg x 1 deg x 100 m fuel-burn grid
 src/composition.py   Set 2
 src/contrails.py     Set 3

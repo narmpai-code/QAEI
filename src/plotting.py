@@ -89,7 +89,7 @@ _REF_GREY = "#666666"
 
 def plot_advanced_summary(set1, basic_set1, uncertainty, out_path):
     """(a) Step-climb flight levels and (b) Monte-Carlo fuel per flight."""
-    f, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.6),
+    f, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.0),
                                  gridspec_kw={"width_ratios": [1.15, 1.0], "wspace": 0.28})
 
     dist = set1["distance_km"]

@@ -1,5 +1,5 @@
 """Set 1, advanced method: Poll-Schumann step-climb cruise (pycontrails),
-per-segment BFFM2 emissions and Monte-Carlo uncertainty.
+per-segment BFFM2 NOx and MEEM2 nvPM, and Monte-Carlo uncertainty.
 """
 
 import math
@@ -29,6 +29,33 @@ def _load_ps_model():
         raise ValueError(f"{config.aircraft()['name']} is not in the "
                          "Poll-Schumann aircraft database.")
     return PSFlight(), ps_type
+
+
+def _load_meem():
+    """MEEM2 nvPM profiles for the selected engine (ICAO EEDB in pycontrails)."""
+    from pycontrails.core.fuel import JetA
+    from pycontrails.models.emissions import nvpm
+    from pycontrails.models.emissions.emissions import load_edb_nvpm_database
+
+    e = load_edb_nvpm_database()[config.engine()["icao_uid"]]
+    common = dict(combustor=e.combustor, hydrogen_content=JetA().hydrogen_content,
+                  ff_7=e.ff_7, ff_30=e.ff_30, ff_85=e.ff_85, ff_100=e.ff_100)
+    mass = nvpm.nvpm_mass_emission_profiles_meem(
+        **common,
+        nvpm_ei_m_7=e.nvpm_ei_m_7, nvpm_ei_m_30=e.nvpm_ei_m_30,
+        nvpm_ei_m_85=e.nvpm_ei_m_85, nvpm_ei_m_100=e.nvpm_ei_m_100,
+        fifth_data_point_mass=e.nvpm_ei_m_use_max,
+        nvpm_ei_m_30_no_sl=e.nvpm_ei_m_no_sl_30, nvpm_ei_m_85_no_sl=e.nvpm_ei_m_no_sl_85,
+        nvpm_ei_m_max_no_sl=e.nvpm_ei_m_no_sl_max)
+    number = nvpm.nvpm_number_emission_profiles_meem(
+        **common,
+        nvpm_ei_n_7=e.nvpm_ei_n_7, nvpm_ei_n_30=e.nvpm_ei_n_30,
+        nvpm_ei_n_85=e.nvpm_ei_n_85, nvpm_ei_n_100=e.nvpm_ei_n_100,
+        fifth_data_point_number=e.nvpm_ei_n_use_max,
+        nvpm_ei_n_30_no_sl=e.nvpm_ei_n_no_sl_30, nvpm_ei_n_85_no_sl=e.nvpm_ei_n_no_sl_85,
+        nvpm_ei_n_max_no_sl=e.nvpm_ei_n_no_sl_max)
+    return {"mass": mass, "number": number, "ff_7": e.ff_7, "ff_100": e.ff_100,
+            "estimate": nvpm.estimate_nvpm_meem}
 
 
 def _initial_course_deg(lat1, lon1, lat2, lon2):
@@ -119,15 +146,18 @@ def fly_leg(ps, ps_type, levels_fl, distance_m, landing_mass, mach, isa_dev_K,
     return out
 
 
-def leg_emissions(seg, mach):
-    """Per-segment BFFM2 NOx and nvPM for a flown leg."""
-    n_eng = config.engine()["count"]
-    ei_nox, ei_num, ei_mass = emissions.bffm2_emission_indices(
-        seg["ff_kg_s"] / n_eng, seg["T_K"], seg["p_Pa"], mach[None, :])
+def leg_emissions(seg, mach, meem):
+    """Per-segment NOx (BFFM2) and nvPM (MEEM2) for a flown leg."""
+    ff_engine = seg["ff_kg_s"] / config.engine()["count"]
+    ei_nox, _, _ = emissions.bffm2_emission_indices(
+        ff_engine, seg["T_K"], seg["p_Pa"], mach[None, :])
+    ei_mass, ei_num = meem["estimate"](
+        meem["mass"], meem["number"], ff_engine, seg["tas_ms"], seg["p_Pa"], seg["T_K"],
+        meem["ff_7"], meem["ff_100"])
     return {
         "nox_kg":       seg["fuel_kg"] * ei_nox / 1000.0,
         "nvpm_number":  seg["fuel_kg"] * ei_num,
-        "nvpm_mass_kg": seg["fuel_kg"] * ei_mass * 1e-6,
+        "nvpm_mass_kg": seg["fuel_kg"] * ei_mass,
     }
 
 
@@ -185,7 +215,7 @@ def variance_contributions(inputs, output):
             for name in MC_INPUT_LABELS}
 
 
-def _fly_round_trip(ps, ps_type, inputs, n_seg):
+def _fly_round_trip(ps, ps_type, meem, inputs, n_seg):
     """Fly the outbound and return legs."""
     rt = config.route()
     _, lat1, lon1 = config.AIRPORTS[rt["origin"]]
@@ -199,7 +229,7 @@ def _fly_round_trip(ps, ps_type, inputs, n_seg):
         seg = fly_leg(ps, ps_type, levels, distance_m, inputs["landing"],
                       inputs["mach"], inputs["isa_dev"], inputs["det"],
                       inputs["model"], n_seg)
-        seg.update(leg_emissions(seg, inputs["mach"]))
+        seg.update(leg_emissions(seg, inputs["mach"], meem))
         seg["coords"] = (a1, o1, a2, o2)
         legs[name] = seg
     return legs, distance_m / 1000.0
@@ -208,6 +238,7 @@ def _fly_round_trip(ps, ps_type, inputs, n_seg):
 def compute_annual_cruise_emissions_ps():
     """Advanced Set 1: annual emissions, flight profiles and Monte-Carlo samples."""
     ps, ps_type = _load_ps_model()
+    meem = _load_meem()
     adv = config.ADVANCED
     ops = config.OPERATIONS
     fuel = config.FUEL
@@ -216,7 +247,7 @@ def compute_annual_cruise_emissions_ps():
     flights_per_year = ops["flights_per_day"] * ops["days_per_year"]
     legs_per_year = flights_per_year / 2.0
 
-    legs, distance_km = _fly_round_trip(ps, ps_type, _mission_inputs(1), n_seg)
+    legs, distance_km = _fly_round_trip(ps, ps_type, meem, _mission_inputs(1), n_seg)
 
     def leg_total(key):
         return {n: float(l[key].sum()) for n, l in legs.items()}
@@ -240,7 +271,7 @@ def compute_annual_cruise_emissions_ps():
     rng = np.random.default_rng(adv["mc_seed"])
     S = adv["mc_samples"]
     inputs_mc = _mission_inputs(S, rng)
-    legs_mc, _ = _fly_round_trip(ps, ps_type, inputs_mc, n_seg)
+    legs_mc, _ = _fly_round_trip(ps, ps_type, meem, inputs_mc, n_seg)
     fuel_mc = sum(l["fuel_kg"].sum(axis=0) for l in legs_mc.values())
     nox_mc = sum(l["nox_kg"].sum(axis=0) for l in legs_mc.values())
     mc = {
@@ -254,7 +285,7 @@ def compute_annual_cruise_emissions_ps():
     }
 
     return {
-        "method":             "ADVANCED (Poll-Schumann step-climb cruise, BFFM2 per segment)",
+        "method":             "ADVANCED (Poll-Schumann step-climb cruise; BFFM2 NOx, MEEM2 nvPM per segment)",
         "airline":            config.SELECTED_AIRLINE,
         "distance_km":        distance_km,
         "flight_time_hr":     sum(time_leg.values()) / 2.0 / 3600.0,
