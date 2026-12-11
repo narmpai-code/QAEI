@@ -1,0 +1,19 @@
+# Input data (passed on the command line)
+data/
+Data/
+QAEI_data/
+*.nc
+*.nc4
+*.npz
+
+# Generated results
+Results_Basic/*
+Results_Advanced/*
+!Results_Basic/.gitkeep
+!Results_Advanced/.gitkeep
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
