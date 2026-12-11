@@ -28,7 +28,7 @@ def plot_surface_cubed_sphere(grid_path, plot_data, label, out_path, cmap="RdBu_
 
     vmax = float(np.nanmax(np.abs(plot_data)))
 
-    f, ax = plt.subplots(1, 1, figsize=(10, 6),
+    f, ax = plt.subplots(1, 1, figsize=(5, 3),
                          subplot_kw={"projection": ccrs.PlateCarree()})
 
     for i_f in range(6):
@@ -37,11 +37,13 @@ def plot_surface_cubed_sphere(grid_path, plot_data, label, out_path, cmap="RdBu_
                            transform=ccrs.PlateCarree())
 
     ax.set_global()
-    ax.coastlines()
-    cb = plt.colorbar(im, ax=ax, orientation="horizontal", pad=0.05, shrink=0.8)
-    cb.set_label(label)
+    ax.coastlines(linewidth=0.5)
+    cb = plt.colorbar(im, ax=ax, orientation="horizontal", pad=0.05, shrink=0.9)
+    cb.set_label(label, fontsize=12)
+    cb.ax.tick_params(labelsize=10)
+    cb.ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(5, symmetric=True))
 
-    f.savefig(out_path, dpi=150, bbox_inches="tight")
+    f.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(f)
     grid_data.close()
 
