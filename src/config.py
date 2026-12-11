@@ -123,7 +123,7 @@ SAF = {
     "nvpm_factor":  0.50,
     "nox_factor":   0.95,
     "cost_factor":  2.0,
-    "contrail_ei_exponent": 0.41,  # contrail RF ~ (nvPM number)^0.41, Lecture 6
+    "contrail_rf_factor": 0.80,  # 50% fewer particles: -20% (Rubin-Zuzic 2025), -21% (Burkhardt 2018)
 }
 
 

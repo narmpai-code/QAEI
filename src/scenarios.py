@@ -31,7 +31,7 @@ def compute_scenarios(set1, set2, set3, set4_bau):
     fuel_cost_saf = fuel_cost_bau * saf["cost_factor"]
     extra_fuel = fuel_cost_saf - fuel_cost_bau
 
-    contrail_factor = saf["nvpm_factor"] ** saf["contrail_ei_exponent"]
+    contrail_factor = saf["contrail_rf_factor"]
     set4_saf = _saf_impacts(set1, set2, set3, contrail_factor)
     set4_saf_fixed = _saf_impacts(set1, set2, set3, 1.0)
 
