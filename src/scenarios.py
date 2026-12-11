@@ -39,7 +39,10 @@ def compute_scenarios(set1, set2, set3, set4_bau):
     env_saving_fixed = set4_bau["cost_total_usd"] - set4_saf_fixed["cost_total_usd"]
     net_benefit = env_saving - extra_fuel
 
-    breakeven_lifecycle_cut = (extra_fuel - env_saving) / set4_bau["cost_co2_usd"]
+    fuel_energy_MJ = annual_fuel_kg * config.FUEL["lcv_MJ_kg"]
+    lifecycle_co2_cost = (fuel_energy_MJ * config.FUEL["lifecycle_g_co2e_per_MJ"] / 1e6
+                          * impact.SCC_USD_PER_T)
+    breakeven_lifecycle_cut = (extra_fuel - env_saving) / lifecycle_co2_cost
     breakeven_price_factor = 1.0 + env_saving / fuel_cost_bau
 
     d = {k: set4_bau[k] - set4_saf[k] for k in
@@ -72,6 +75,8 @@ def compute_scenarios(set1, set2, set3, set4_bau):
         "breakeven_vsl_factor": (extra_fuel - d_climate) / d_air,
         "saving_climate_usd":  d_climate,
         "saving_air_usd":      d_air,
-        "co2_cost_bau_usd":    set4_bau["cost_co2_usd"],
+        "lifecycle_co2_cost_usd": lifecycle_co2_cost,
+        "saving_nox_usd":      d["cost_nox_usd"],
+        "saving_contrail_usd": d["cost_contrail_usd"],
         "so2_avoided_kg":      annual_fuel_kg * config.FUEL["ei_so2"],
     }

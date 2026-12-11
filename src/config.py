@@ -117,6 +117,7 @@ FUEL = {
     "passenger_mass_kg": 100,
     "eta_overall":     0.30,
     "price_usd_per_kg": 0.78,  # IATA 2024: USD 99/bbl, 159 L/bbl, 0.80 kg/L
+    "lifecycle_g_co2e_per_MJ": 89.0,  # CORSIA fossil jet fuel baseline
 }
 
 SAF = {

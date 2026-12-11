@@ -62,6 +62,8 @@ def run_pipeline(data_dir, out_dir, set1, set3, fuel_grid, basic=None):
     uncertainty = _uncertainty(set1, set4) if "mc" in set1 else None
 
     sc = scenarios.compute_scenarios(set1, set2, set3, set4)
+    if "mc" in set1:
+        sc["env_saving_p5_p95_usd"] = _saf_saving_range(set1, sc)
     print(f"  SAF: env saving ${sc['env_saving_usd'] / 1e6:.2f}M, extra fuel "
           f"${sc['extra_fuel_cost_usd'] / 1e6:.2f}M -> net "
           f"${sc['net_benefit_usd'] / 1e6:+.2f}M/yr "
@@ -109,6 +111,14 @@ def _uncertainty(set1, set4):
         "mort_p5": m5, "mort_p95": m95,
         "contributions": mc["contributions"],
     }
+
+
+def _saf_saving_range(set1, sc):
+    """Monte-Carlo 5-95% SAF environmental saving (NOx-driven terms scale with NOx)."""
+    nox_ratio = set1["mc"]["annual_nox_kg"] / set1["annual_nox_kg"]
+    saving = ((sc["saving_air_usd"] + sc["saving_nox_usd"]) * nox_ratio
+              + sc["saving_contrail_usd"])
+    return np.percentile(saving, [5, 95])
 
 
 def _route_coords():
@@ -262,6 +272,9 @@ def write_scenarios(out_dir, set1, sc):
         f.write("\n")
         _line(f, "Environmental saving from SAF", f"{sc['env_saving_usd']:.4e}", "USD/yr")
         _line(f, "  (contrails held fixed)", f"{sc['env_saving_contrails_fixed_usd']:.4e}", "USD/yr")
+        if "env_saving_p5_p95_usd" in sc:
+            lo, hi = sc["env_saving_p5_p95_usd"]
+            _line(f, "  (Monte-Carlo 5-95%)", f"{lo:.4e} - {hi:.4e}", "USD/yr")
         _line(f, "Extra fuel cost of SAF", f"{sc['extra_fuel_cost_usd']:.4e}", "USD/yr")
         _line(f, "Net cost-benefit of SAF", f"{sc['net_benefit_usd']:.4e}", "USD/yr")
         _line(f, "  (contrails held fixed)", f"{sc['net_benefit_contrails_fixed_usd']:.4e}", "USD/yr")

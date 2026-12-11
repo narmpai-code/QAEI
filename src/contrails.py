@@ -5,7 +5,7 @@ import numpy as np
 
 from src import config
 
-EFFICACY       = 0.42        # Teoh et al. (2020)
+EFFICACY       = 0.42        # contrail cirrus ERF/RF (Lee et al. 2021), as in Teoh et al. (2020)
 AGWP_CO2_100   = 8.8e-14     # W m^-2 yr per kg CO2
 A_EARTH        = 5.1e14
 SEC_PER_YEAR   = 365.25 * 24 * 3600

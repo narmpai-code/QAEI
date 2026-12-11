@@ -8,7 +8,7 @@ factor (QAEI data name `ATLANTIC`).
 ## Running
 
 ```bash
-conda activate qaei          # environment from Appendix A of the specification
+conda activate qaei          # environment from Appendix A of the specification; tested with Python 3.12, pycontrails 0.66.1
 python3 main.py path/to/data
 ```
 

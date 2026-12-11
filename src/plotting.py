@@ -142,13 +142,13 @@ def plot_advanced_summary(set1, basic_set1, uncertainty, out_path):
 
 
 def plot_saf_breakeven(sc, out_path):
-    """SAF price at which the net benefit is zero, against the credited life-cycle CO2 cut."""
+    """Break-even SAF price against the life-cycle CO2 cut credited (vs 89 g/MJ fossil)."""
     cut = np.linspace(0.0, 1.0, 101)
     fuel = sc["fuel_cost_bau_usd"]
-    f, ax = plt.subplots(figsize=(4.6, 3.0))
+    f, ax = plt.subplots(figsize=(4.6, 2.5))
     for k, colour in ((0.5, "#9ec5f4"), (1.0, "#257de0"), (2.0, "#0b3d7a")):
         price = 1.0 + (k * sc["saving_climate_usd"] + sc["saving_air_usd"]
-                       + cut * k * sc["co2_cost_bau_usd"]) / fuel
+                       + cut * k * sc["lifecycle_co2_cost_usd"]) / fuel
         ax.plot(cut * 100, price, color=colour, linewidth=2)
         ax.text(101, price[-1], f"SCC ${impact.SCC_USD_PER_T * k:.0f}/t", color="#191919",
                 fontsize=8, va="center")
@@ -163,7 +163,7 @@ def plot_saf_breakeven(sc, out_path):
             color=_REF_GREY)
     ax.set_xlim(0, 100)
     ax.set_ylim(1.0, 3.6)
-    ax.set_xlabel("Life-cycle CO$_2$ cut credited to SAF (%)")
+    ax.set_xlabel("Life-cycle CO$_2$ cut credited to SAF (% of 89 g/MJ)")
     ax.set_ylabel("Break-even SAF price (x jet fuel)")
     ax.grid(linewidth=0.3, color="#cccccc")
     ax.spines["top"].set_visible(False)
