@@ -1,4 +1,4 @@
-"""Output maps and the advanced-method summary figure."""
+"""Output maps, the advanced-method summary and the SAF break-even figure."""
 
 import warnings
 
@@ -10,6 +10,7 @@ import xarray as xr
 import cartopy.crs as ccrs
 
 from src import gridding
+from src import impact
 
 # Harmless shapely warning for cube faces that cross the dateline.
 warnings.filterwarnings("ignore", message="invalid value encountered in create_collection")
@@ -136,5 +137,37 @@ def plot_advanced_summary(set1, basic_set1, uncertainty, out_path):
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.tick_params(labelsize=8)
+    f.savefig(out_path, dpi=200, bbox_inches="tight")
+    plt.close(f)
+
+
+def plot_saf_breakeven(sc, out_path):
+    """SAF price at which the net benefit is zero, against the credited life-cycle CO2 cut."""
+    cut = np.linspace(0.0, 1.0, 101)
+    fuel = sc["fuel_cost_bau_usd"]
+    f, ax = plt.subplots(figsize=(4.6, 3.0))
+    for k, colour in ((0.5, "#9ec5f4"), (1.0, "#257de0"), (2.0, "#0b3d7a")):
+        price = 1.0 + (k * sc["saving_climate_usd"] + sc["saving_air_usd"]
+                       + cut * k * sc["co2_cost_bau_usd"]) / fuel
+        ax.plot(cut * 100, price, color=colour, linewidth=2)
+        ax.text(101, price[-1], f"SCC ${impact.SCC_USD_PER_T * k:.0f}/t", color="#191919",
+                fontsize=8, va="center")
+    ax.plot(0, 2.0, "o", color="#191919", markersize=7)
+    ax.annotate("Specified SAF", (0, 2.0), xytext=(6, 2.35), fontsize=8,
+                arrowprops=dict(arrowstyle="-", color=_REF_GREY, linewidth=0.8))
+    hefa = 1.0 - 13.9 / 89.0
+    ax.axvline(hefa * 100, color=_REF_GREY, linewidth=1.0, linestyle="--")
+    ax.text(hefa * 100 - 1.5, 3.55, "HEFA (used\ncooking oil)", fontsize=8,
+            ha="right", va="top", color="#191919")
+    ax.text(2, 1.06, "SAF pays off if its price lies below the line", fontsize=8,
+            color=_REF_GREY)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(1.0, 3.6)
+    ax.set_xlabel("Life-cycle CO$_2$ cut credited to SAF (%)")
+    ax.set_ylabel("Break-even SAF price (x jet fuel)")
+    ax.grid(linewidth=0.3, color="#cccccc")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(labelsize=8)
     f.savefig(out_path, dpi=200, bbox_inches="tight")
     plt.close(f)

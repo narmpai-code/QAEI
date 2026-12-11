@@ -23,7 +23,8 @@ with the basic methods and then with the advanced method:
 | `Ozone.png` | change in surface ozone (pptv) |
 | `PM.png` | change in surface PM2.5 (ng m⁻³) |
 | `Fuelburn_3D.nc` | the 1°×1°×100 m fuel-burn grid behind `Fuelburn.png` |
-| `scenarios.dat` | business-as-usual vs sulphur-free SAF cost-benefit |
+| `scenarios.dat` | business-as-usual vs sulphur-free SAF cost-benefit, with SCC and VSL sensitivity |
+| `SAF_breakeven.png` | break-even SAF price against the credited life-cycle CO2 cut |
 | `Advanced_summary.png` | advanced run only: step-climb flight levels and Monte-Carlo fuel distribution |
 
 ## Methods

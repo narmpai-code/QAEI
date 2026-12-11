@@ -74,6 +74,7 @@ def run_pipeline(data_dir, out_dir, set1, set3, fuel_grid, basic=None):
         set2["grid_path"], set2["d_pm_sfc_ngm3"],
         "Change in surface PM$_{2.5}$ (ng m$^{-3}$)", os.path.join(out_dir, "PM.png"))
     plotting.plot_fuelburn_map(fuel_grid, os.path.join(out_dir, "Fuelburn.png"))
+    plotting.plot_saf_breakeven(sc, os.path.join(out_dir, "SAF_breakeven.png"))
     if uncertainty is not None and basic is not None:
         plotting.plot_advanced_summary(set1, basic["set1"], uncertainty,
                                        os.path.join(out_dir, "Advanced_summary.png"))
@@ -267,6 +268,9 @@ def write_scenarios(out_dir, set1, sc):
         _line(f, "SAF recommended on cost-benefit", f"{sc['saf_recommended']}")
         _line(f, "Break-even lifecycle CO2 cut needed", f"{sc['breakeven_lifecycle_co2_cut'] * 100:.1f}", "%")
         _line(f, "Break-even SAF price (x jet fuel)", f"{sc['breakeven_price_factor']:.3f}", "-")
+        _line(f, "Break-even VSL (x base)", f"{sc['breakeven_vsl_factor']:.2f}", "-")
+        for label, value in sc["valuation_net_benefit_usd"].items():
+            _line(f, f"Net cost-benefit, {label}", f"{value:.4e}", "USD/yr")
         _line(f, "SO2 avoided (not monetised)", f"{sc['so2_avoided_kg']:.4e}", "kg/yr")
 
 
